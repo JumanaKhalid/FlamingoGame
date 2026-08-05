@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مهمة إنقاذ الفلامنجو - تفاعل سينمائي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #000; font-family: 'Cairo', sans-serif; touch-action: none; user-select: none; }
+        
+        /* Video Background */
+        .video-background {
+            position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
+            object-fit: cover; z-index: 1; filter: brightness(0.8);
+            transition: opacity 1s ease-in-out;
+        }
+
+        .glass-panel {
+            background: rgba(10, 10, 15, 0.7); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            border-radius: 24px;
+        }
+
+        .ui-layer {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 20; transition: opacity 0.5s;
+        }
+
+        .modal-box { padding: 40px; width: 90%; max-width: 500px; text-align: center; color: white; pointer-events: auto; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff3388, #cc0055); color: white; font-weight: 900; font-size: 1.3rem;
+            padding: 15px 40px; border-radius: 50px; border: none; cursor: pointer; transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(204, 0, 85, 0.5); margin-top: 25px; width: 100%;
+        }
+        .btn-primary:active { transform: scale(0.95); }
+
+        .hud-layer {
+            position: absolute; top: 0; left: 0; width: 100%; padding: 25px;
+            display: flex; justify-content: space-between; align-items: flex-start;
+            pointer-events: none; z-index: 10;
+        }
+
+        .hud-card {
+            background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 12px 20px; border-radius: 16px; pointer-events: none;
+        }
+
+        .energy-bar-container {
+            width: 200px; height: 12px; background: rgba(0,0,0,0.9); border-radius: 6px; overflow: hidden; margin-top: 10px;
+        }
+        .energy-bar-fill {
+            width: 60%; height: 100%; background: linear-gradient(90deg, #ffb3d9, #ff1a8c); transition: width 0.3s ease-out, background 0.3s;
+        }
+        
+        .title-text {
+            background: -webkit-linear-gradient(45deg, #ffb3d9, #ff1a8c); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        /* Quick Time Events (QTE) Buttons */
+        .qte-food {
+            position: absolute; background: rgba(0, 200, 255, 0.8); border: 2px solid white;
+            color: white; font-weight: bold; padding: 15px; border-radius: 50%;
+            cursor: pointer; z-index: 15; pointer-events: auto;
+            box-shadow: 0 0 20px rgba(0, 200, 255, 0.8); animation: pulse 1s infinite;
+        }
+        .qte-danger {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: rgba(255, 0, 0, 0.9); border: 3px solid white;
+            color: white; font-weight: 900; font-size: 2rem; padding: 20px 40px; border-radius: 15px;
+            cursor: pointer; z-index: 15; pointer-events: auto;
+            box-shadow: 0 0 40px rgba(255, 0, 0, 1); animation: shake 0.5s infinite;
+        }
+
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        @keyframes shake { 0% { transform: translate(-50%, -50%) rotate(0deg); } 25% { transform: translate(-50%, -50%) rotate(5deg); } 50% { transform: translate(-50%, -50%) rotate(0deg); } 75% { transform: translate(-50%, -50%) rotate(-5deg); } 100% { transform: translate(-50%, -50%) rotate(0deg); } }
+
+        .subtitle {
+            position: absolute; bottom: 12%; width: 100%; text-align: center;
+            color: #fff; font-size: 1.6rem; font-weight: 900; text-shadow: 0 4px 15px rgba(0,0,0,1);
+            opacity: 0; transition: opacity 0.4s; z-index: 8; pointer-events: none;
+        }
+
+        .interactive-q-btn {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff; padding: 15px; margin: 8px 0; border-radius: 12px; cursor: pointer; text-align: right; width: 100%; font-weight: 700; pointer-events: auto;
+        }
+
+        .hidden { opacity: 0; pointer-events: none !important; }
+        .gone { display: none !important; }
+
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.1); border-left-color: #ff1a8c;
+            border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; display: inline-block; vertical-align: middle; margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- الفيديوهات السينمائية التي تم رفعها -->
+    <video id="bg-video" class="video-background" loop muted playsinline>
+        <!-- سيبدأ بالفيديو الأول -->
+        <source id="video-source" src="رائع_جداً،_اجعله_احترافياً_وإب.mp4" type="video/mp4">
+    </video>
+
+    <!-- شاشة البداية -->
+    <div id="start-menu" class="ui-layer">
+        <div class="glass-panel modal-box">
+            <h1 class="text-4xl font-black mb-6 title-text">مهمة إنقاذ الفلامنجو</h1>
+            <p class="text-md mb-8 text-gray-300 leading-relaxed font-bold">
+                فيلم تفاعلي سينمائي.<br><br>
+                <b>طريقة اللعب:</b> انقر بسرعة على الأزرار التي تظهر على الشاشة لالتقاط الغذاء، وانتبه من إنذارات هجوم الصيادين للحفاظ على طاقتك.
+            </p>
+            <button class="btn-primary" onclick="startGame()">بدأ الرحلة السينمائية</button>
+        </div>
+    </div>
+
+    <!-- الواجهة (HUD) -->
+    <div id="hud" class="hud-layer hidden">
+        <div class="hud-card">
+            <div class="text-white font-black text-md flex justify-between mb-1">
+                <span>الطاقة</span><span id="energy-percent">60%</span>
+            </div>
+            <div class="energy-bar-container"><div id="energy-bar" class="energy-bar-fill"></div></div>
+        </div>
+        <div class="hud-card">
+            <div id="distance-text" class="text-white font-black text-md">المسافة: 0 كم</div>
+        </div>
+    </div>
+
+    <!-- شاشة الخسارة -->
+    <div id="game-over-menu" class="ui-layer hidden">
+        <div class="glass-panel modal-box">
+            <h2 class="text-4xl font-black mb-4 text-red-500">سقط الفلامنجو!</h2>
+            <p class="mb-8 text-md text-gray-300 font-bold">نفدت طاقتك بسبب الجوع أو عدم تفادي الصيادين.</p>
+            <button class="btn-primary" onclick="resetGame()">أعد المحاولة</button>
+        </div>
+    </div>
+
+    <!-- الموسوعة التفاعلية -->
+    <div id="bird-interaction-menu" class="ui-layer hidden">
+        <div class="glass-panel modal-box" style="height: 85vh; display: flex; flex-direction: column; padding: 25px;">
+            <h2 id="bird-name-title" class="text-2xl font-black mb-4 title-text">الاسم</h2>
+            <div id="qa-container" class="overflow-y-auto mb-4" style="flex-grow: 1; text-align: right; padding-right: 10px;"></div>
+            
+            <div id="answer-box" class="p-4 mb-4 glass-panel text-white font-bold text-md text-right border-r-4 border-pink-500 hidden" style="background: rgba(255,255,255,0.05); line-height: 1.8;">
+                <span id="tts-spinner" class="spinner hidden"></span>
+                <span id="answer-text"></span>
+            </div>
+            <button class="btn-primary" style="margin-top:0;" onclick="closeBirdMenu()">إغلاق</button>
+        </div>
+    </div>
+
+    <div id="subtitle" class="subtitle"></div>
+
+    <!-- أزرار التفاعل السريع (QTE) التي يتم توليدها برمجياً -->
+    <div id="qte-container"></div>
+
+    <script>
+        // ==========================================
+        // نظام الفيلم التفاعلي (FMV System)
+        // ==========================================
+        let gameState = 'start';
+        let energy = 60;
+        let distance = 0;
+        let gameLoopInterval;
+        let qteInterval;
+        const totalDistance = 3000;
+        
+        const videoElement = document.getElementById('bg-video');
+        const videoSource = document.getElementById('video-source');
+        const qteContainer = document.getElementById('qte-container');
+
+        // أسماء ملفات الفيديو التي قمت برفعها
+        const videos = {
+            flight: "رائع_جداً،_اجعله_احترافياً_وإب.mp4",
+            hunters: "أضف_مشهداً_لصيادين_يلاحقون_الف.mp4"
+        };
+
+        function switchVideo(videoKey) {
+            videoElement.style.opacity = 0; // تأثير خفوت
+            setTimeout(() => {
+                videoSource.src = videos[videoKey];
+                videoElement.load();
+                videoElement.play();
+                videoElement.style.opacity = 1;
+            }, 500);
+        }
+
+        function startGame() {
+            document.getElementById('start-menu').classList.add('hidden');
+            setTimeout(()=> document.getElementById('start-menu').classList.add('gone'), 500);
+            document.getElementById('hud').classList.remove('hidden');
+            
+            gameState = 'playing';
+            updateUI();
+            
+            videoElement.muted = false; // تفعيل الصوت إن وجد
+            videoElement.play();
+
+            // بدء حلقة اللعبة
+            gameLoopInterval = setInterval(gameTick, 1000);
+            
+            // توليد أحداث تفاعلية عشوائية
+            scheduleNextQTE();
+        }
+
+        function gameTick() {
+            if(gameState !== 'playing') return;
+            
+            distance += 50;
+            energy -= 2; // استهلاك طبيعي
+            
+            // تغيير الفيديو للمرحلة الثانية (الصيادون) عند المنتصف
+            if(distance === 1500) {
+                switchVideo('hunters');
+                showSubtitle('تحذير: صيادون في الأفق! استعد للمناورة', 4000);
+            }
+            
+            if(distance >= totalDistance) {
+                triggerVictory();
+            } else if (energy <= 0) {
+                gameOver();
+            }
+            
+            updateUI();
+        }
+
+        function updateUI() {
+            energy = Math.max(0, Math.min(100, energy));
+            document.getElementById('energy-percent').innerText = Math.floor(energy) + '%';
+            document.getElementById('distance-text').innerText = `المسافة: ${distance} كم`;
+            
+            const bar = document.getElementById('energy-bar');
+            bar.style.width = energy + '%';
+            bar.style.background = energy < 30 ? 'linear-gradient(90deg, #ff4d4d, #cc0000)' : 'linear-gradient(90deg, #ffb3d9, #ff1a8c)';
+        }
+
+        // ==========================================
+        // نظام التفاعل السريع (Quick Time Events - QTE)
+        // ==========================================
+        function scheduleNextQTE() {
+            if(gameState !== 'playing') return;
+            const delay = Math.random() * 3000 + 2000; // بين 2 إلى 5 ثواني
+            qteInterval = setTimeout(spawnQTE, delay);
+        }
+
+        function spawnQTE() {
+            if(gameState !== 'playing') return;
+            
+            const isDanger = (distance > 1500) ? Math.random() > 0.4 : false; // فرص الخطر تزيد في مرحلة الصيادين
+            
+            const btn = document.createElement('div');
+            
+            if (isDanger) {
+                // حدث الخطر (تفادي الرمح/النسر)
+                btn.className = 'qte-danger';
+                btn.innerText = 'تفادى بسرعة! (اضغط)';
+                showSubtitle('هجوم!', 1000);
+                
+                let missed = true;
+                btn.onclick = () => {
+                    missed = false;
+                    btn.remove();
+                    showSubtitle('مناورة ناجحة!', 1000);
+                };
+                
+                // إذا لم يضغط خلال ثانية ونصف، يخسر طاقة
+                setTimeout(() => {
+                    if(missed && btn.parentElement) {
+                        btn.remove();
+                        energy -= 25;
+                        showSubtitle('أصبت! نقصت طاقتك', 1500);
+                        updateUI();
+                    }
+                }, 1500);
+                
+            } else {
+                // حدث الغذاء
+                btn.className = 'qte-food';
+                btn.innerText = 'طعام';
+                // مكان عشوائي على الشاشة
+                btn.style.top = (Math.random() * 60 + 20) + '%';
+                btn.style.left = (Math.random() * 80 + 10) + '%';
+                
+                btn.onclick = () => {
+                    energy += 20;
+                    btn.remove();
+                    updateUI();
+                    showSubtitle('استعدت طاقتك!', 1000);
+                };
+                
+                // يختفي بعد 3 ثواني
+                setTimeout(() => { if(btn.parentElement) btn.remove(); }, 3000);
+            }
+            
+            qteContainer.appendChild(btn);
+            scheduleNextQTE();
+        }
+
+        function showSubtitle(text, time) {
+            const sub = document.getElementById('subtitle');
+            sub.innerText = text; sub.style.opacity = '1';
+            setTimeout(() => sub.style.opacity = '0', time);
+        }
+
+        function gameOver() {
+            gameState = 'gameover';
+            clearInterval(gameLoopInterval);
+            clearTimeout(qteInterval);
+            qteContainer.innerHTML = '';
+            videoElement.pause();
+            
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('game-over-menu').classList.remove('hidden');
+            document.getElementById('game-over-menu').classList.remove('gone');
+        }
+
+        function triggerVictory() {
+            gameState = 'won';
+            clearInterval(gameLoopInterval);
+            clearTimeout(qteInterval);
+            qteContainer.innerHTML = '';
+            
+            // يمكننا إبقاء الفيديو يعمل كخلفية
+            videoElement.style.filter = "brightness(0.4)"; 
+            
+            document.getElementById('hud').classList.add('hidden');
+            showSubtitle('مرحباً بك في بحيرة الأصفر! لقد نجوت.', 4000);
+            
+            setTimeout(() => {
+                openBirdMenu('flamingo'); // نفتح الموسوعة تلقائياً للاحتفال
+            }, 3000);
+        }
+
+        function resetGame() {
+            gameState = 'start'; energy = 60; distance = 0;
+            switchVideo('flight'); // العودة للفيديو الأول
+            videoElement.style.filter = "brightness(0.8)";
+            
+            document.getElementById('game-over-menu').classList.add('hidden');
+            setTimeout(()=> {
+                document.getElementById('game-over-menu').classList.add('gone');
+                document.getElementById('start-menu').classList.remove('gone');
+                setTimeout(()=> document.getElementById('start-menu').classList.remove('hidden'), 50);
+            }, 500);
+            
+            document.getElementById('hud').classList.add('hidden');
+        }
+
+        // ==========================================
+        // الذكاء الاصطناعي والموسوعة
+        // ==========================================
+        const apiKey = ""; 
+        let currentAudio = null;
+
+        const birdsInfo = {
+            flamingo: {
+                name: "طائِرُ النُّحامِ (الفَلامِنْجُو)",
+                qa: [
+                    { q: "ما اسْمُكَ؟", a: "أَنا طائِرُ النُّحامِ، وَأُعْرَفُ عادَةً بِاسْمِ الفَلامِنْجُو." },
+                    { q: "ما هِيَ أَبْرَزُ صِفاتِكَ؟", a: "أَتَمَيَّزُ بِساقَيْنِ طَويلَتَيْنِ، وَرِقَبَةٍ نَحيلَةٍ، وَرِيشٍ وَرْدِيٍّ جَميلٍ." },
+                    { q: "ما هُوَ مَوْطِنُكَ الأَصْلِيُّ؟", a: "أَعيشُ فِي المَناطِقِ الاِسْتِوائِيَّةِ وَشِبْهِ الاِسْتِوائِيَّةِ حَوْلَ العالَمِ." },
+                    { q: "لِماذا اخْتَرْتَ بُحَيْرَةَ الأَصْفَرِ؟", a: "لِأَنَّها واحَةٌ دافِئَةٌ وَغَنِيَّةٌ بِالقِشْرِيَّاتِ الَّتِي أَتَغَذَّى عَلَيْها." }
+                ]
+            }
+        };
+
+        function pcmToWav(pcmData, sampleRate) {
+            const numChannels = 1; const bitsPerSample = 16;
+            const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+            const blockAlign = numChannels * (bitsPerSample / 8);
+            const wavBuffer = new ArrayBuffer(44 + pcmData.byteLength);
+            const view = new DataView(wavBuffer);
+            const writeString = (view, offset, string) => { for (let i = 0; i < string.length; i++) view.setUint8(offset + i, string.charCodeAt(i)); };
+
+            writeString(view, 0, 'RIFF'); view.setUint32(4, 36 + pcmData.byteLength, true);
+            writeString(view, 8, 'WAVE'); writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+            view.setUint16(22, numChannels, true); view.setUint32(24, sampleRate, true);
+            view.setUint32(28, byteRate, true); view.setUint16(32, blockAlign, true);
+            view.setUint16(34, bitsPerSample, true); writeString(view, 36, 'data');
+            view.setUint32(40, pcmData.byteLength, true);
+
+            const pcmArray = new Uint8Array(pcmData); const wavArray = new Uint8Array(wavBuffer, 44);
+            wavArray.set(pcmArray); return wavBuffer;
+        }
+
+        async function fetchGeminiTTS(text, retryCount = 0) {
+            const delays = [1000, 2000, 4000];
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: text }] }],
+                generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } } } },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+            try {
+                const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if (!response.ok) throw new Error(`HTTP error!`);
+                const data = await response.json();
+                const audioData = data.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+                if (audioData && audioData.data) {
+                    const binaryString = window.atob(audioData.data);
+                    const bytes = new Uint8Array(binaryString.length);
+                    for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
+                    const wavBuffer = pcmToWav(bytes.buffer, 24000); 
+                    return URL.createObjectURL(new Blob([wavBuffer], { type: 'audio/wav' }));
+                }
+            } catch (error) {
+                if (retryCount < delays.length) { await new Promise(resolve => setTimeout(resolve, delays[retryCount])); return fetchGeminiTTS(text, retryCount + 1); }
+                return null;
+            }
+        }
+
+        async function playHighQualityVoice(text) {
+            if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+            const spinner = document.getElementById('tts-spinner');
+            spinner.classList.remove('hidden');
+            const audioUrl = await fetchGeminiTTS(text);
+            spinner.classList.add('hidden');
+            if (audioUrl) {
+                currentAudio = new Audio(audioUrl); currentAudio.play();
+            }
+        }
+
+        function openBirdMenu(id) {
+            const data = birdsInfo[id];
+            document.getElementById('bird-name-title').innerText = data.name;
+            const qa = document.getElementById('qa-container'); qa.innerHTML = '';
+            document.getElementById('answer-box').classList.add('hidden');
+            
+            data.qa.forEach(i => {
+                let btn = document.createElement('button');
+                btn.className = 'interactive-q-btn'; btn.innerText = i.q;
+                btn.onclick = () => {
+                    const ans = document.getElementById('answer-box');
+                    ans.classList.remove('hidden');
+                    document.getElementById('answer-text').innerText = i.a;
+                    playHighQualityVoice(i.a); 
+                };
+                qa.appendChild(btn);
+            });
+            const menu = document.getElementById('bird-interaction-menu');
+            menu.classList.remove('gone');
+            setTimeout(()=> menu.classList.remove('hidden'), 50);
+        }
+
+        function closeBirdMenu() {
+            const menu = document.getElementById('bird-interaction-menu');
+            menu.classList.add('hidden');
+            setTimeout(()=> menu.classList.add('gone'), 500);
+            if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+        }
+    </script>
+</body>
+</html>
