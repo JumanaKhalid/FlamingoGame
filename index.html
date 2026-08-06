@@ -108,10 +108,11 @@
 
     <!-- Video Container for Crossfading -->
     <div id="video-container">
-        <video id="vid-ice" class="bg-video active" loop muted playsinline><source src="Ice.mp4" type="video/mp4"></video>
-        <video id="vid-forest" class="bg-video" loop muted playsinline><source src="Forest.mp4" type="video/mp4"></video>
-        <video id="vid-desert" class="bg-video" loop muted playsinline><source src="Desert.mp4" type="video/mp4"></video>
-        <video id="vid-oasis" class="bg-video" loop muted playsinline><source src="Oasis.mp4" type="video/mp4"></video>
+        <!-- تم تصحيح الامتدادات إلى أحرف كبيرة كما طلبت، وإضافة خصائص لضمان العمل على الهواتف -->
+        <video id="vid-ice" class="bg-video active" loop muted playsinline webkit-playsinline preload="auto"><source src="Ice.MP4" type="video/mp4"></video>
+        <video id="vid-forest" class="bg-video" loop muted playsinline webkit-playsinline preload="auto"><source src="Forest.MP4" type="video/mp4"></video>
+        <video id="vid-desert" class="bg-video" loop muted playsinline webkit-playsinline preload="auto"><source src="Desert.MP4" type="video/mp4"></video>
+        <video id="vid-oasis" class="bg-video" loop muted playsinline webkit-playsinline preload="auto"><source src="Oasis.MP4" type="video/mp4"></video>
     </div>
 
     <div id="crosshair"></div>
